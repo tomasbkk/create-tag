@@ -4,19 +4,20 @@ import * as semver from 'semver'
 
 async function run(): Promise<void> {
   try {
-    const tag = core.getInput('version');
-    const checkSemanticVersion = core.getInput('semanticVersion').toLowerCase() === 'true';
+    const tag = core.getInput('version')
+    const checkSemanticVersion =
+      core.getInput('semanticVersion').toLowerCase() === 'true'
 
     if (checkSemanticVersion && semver.valid(tag) == null) {
       core.setFailed(
         `Tag ${tag} does not appear to be a valid semantic version`
-      );
+      )
       return
     }
 
     const client = github.getOctokit(core.getInput('token'))
 
-    const tag_rsp = await client.git.createTag({
+    const tag_rsp = await client.rest.git.createTag({
       ...github.context.repo,
       tag,
       message: core.getInput('message'),
@@ -28,7 +29,7 @@ async function run(): Promise<void> {
       return
     }
 
-    const ref_rsp = await client.git.createRef({
+    const ref_rsp = await client.rest.git.createRef({
       ...github.context.repo,
       ref: `refs/tags/${tag}`,
       sha: tag_rsp.data.sha
@@ -40,8 +41,8 @@ async function run(): Promise<void> {
 
     core.info(`Tagged ${tag_rsp.data.sha} as ${tag}`)
   } catch (error) {
-      const unknownError: Error = error as Error;
-      core.setFailed(unknownError.message);
+    const unknownError: Error = error as Error
+    core.setFailed(unknownError.message)
   }
 }
 
