@@ -17,6 +17,10 @@ inputs:
   semanticVersion:
     description: 'Whether to check for semantic version format (true / false)'
     required: true
+  onTagExists:
+    description: 'What to do if the tag already exists: fail, skip, or update'
+    required: false
+    default: 'fail'
 runs:
   using: 'node24'
   main: 'dist/index.js'
